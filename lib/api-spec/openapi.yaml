@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AgriLink Africa API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: farmers
+    description: Farmer operations
+  - name: produce
+    description: Produce marketplace
+  - name: disease
+    description: Crop disease detection
+  - name: weather
+    description: Weather information
+  - name: farm-records
+    description: Farm records management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +35,358 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /farmers/profile:
+    get:
+      operationId: getFarmerProfile
+      tags: [farmers]
+      summary: Get farmer profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Farmer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmerProfile"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: upsertFarmerProfile
+      tags: [farmers]
+      summary: Create or update farmer profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmerProfileRequest"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmerProfile"
+
+  /produce:
+    get:
+      operationId: listProduce
+      tags: [produce]
+      summary: List all produce listings
+      parameters:
+        - in: query
+          name: cropName
+          schema:
+            type: string
+          description: Filter by crop name
+        - in: query
+          name: location
+          schema:
+            type: string
+          description: Filter by location
+        - in: query
+          name: minPrice
+          schema:
+            type: number
+          description: Minimum price
+        - in: query
+          name: maxPrice
+          schema:
+            type: number
+          description: Maximum price
+      responses:
+        "200":
+          description: List of produce
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProduceListing"
+    post:
+      operationId: createProduceListing
+      tags: [produce]
+      summary: Create a produce listing
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProduceListingRequest"
+      responses:
+        "201":
+          description: Produce listing created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProduceListing"
+
+  /produce/{id}:
+    get:
+      operationId: getProduceListing
+      tags: [produce]
+      summary: Get a produce listing by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Produce listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProduceListing"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateProduceListing
+      tags: [produce]
+      summary: Update a produce listing
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProduceListingRequest"
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProduceListing"
+    delete:
+      operationId: deleteProduceListing
+      tags: [produce]
+      summary: Delete a produce listing
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /produce/my:
+    get:
+      operationId: getMyProduceListings
+      tags: [produce]
+      summary: Get current farmer's produce listings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of produce
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProduceListing"
+
+  /disease/detect:
+    post:
+      operationId: detectDisease
+      tags: [disease]
+      summary: Detect crop disease from image
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiseaseDetectionRequest"
+      responses:
+        "200":
+          description: Disease detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiseaseDetectionResult"
+
+  /weather:
+    get:
+      operationId: getWeather
+      tags: [weather]
+      summary: Get weather for a location
+      parameters:
+        - in: query
+          name: location
+          required: true
+          schema:
+            type: string
+          description: Location name or coordinates
+      responses:
+        "200":
+          description: Weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherData"
+
+  /farm-records:
+    get:
+      operationId: getFarmRecords
+      tags: [farm-records]
+      summary: Get farm records for current farmer
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of farm records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FarmRecord"
+    post:
+      operationId: createFarmRecord
+      tags: [farm-records]
+      summary: Create a farm record
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmRecordRequest"
+      responses:
+        "201":
+          description: Farm record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmRecord"
+
+  /farm-records/{id}:
+    delete:
+      operationId: deleteFarmRecord
+      tags: [farm-records]
+      summary: Delete a farm record
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +396,355 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        error:
+          type: string
+      required:
+        - message
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+        role:
+          type: string
+          enum: [farmer, buyer]
+        phone:
+          type: string
+      required:
+        - email
+        - password
+        - name
+        - role
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [farmer, buyer]
+        phone:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - role
+        - createdAt
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    FarmerProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        farmName:
+          type: string
+        location:
+          type: string
+        farmSize:
+          type: string
+        cropsGrown:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - farmName
+        - location
+        - cropsGrown
+        - createdAt
+
+    FarmerProfileRequest:
+      type: object
+      properties:
+        farmName:
+          type: string
+        location:
+          type: string
+        farmSize:
+          type: string
+        cropsGrown:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+      required:
+        - farmName
+        - location
+        - cropsGrown
+
+    ProduceListing:
+      type: object
+      properties:
+        id:
+          type: integer
+        farmerId:
+          type: integer
+        farmerName:
+          type: string
+        cropName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        pricePerUnit:
+          type: number
+        location:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        available:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - farmerId
+        - farmerName
+        - cropName
+        - quantity
+        - unit
+        - pricePerUnit
+        - location
+        - available
+        - createdAt
+
+    ProduceListingRequest:
+      type: object
+      properties:
+        cropName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        pricePerUnit:
+          type: number
+        location:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        available:
+          type: boolean
+      required:
+        - cropName
+        - quantity
+        - unit
+        - pricePerUnit
+        - location
+
+    DiseaseDetectionRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64 encoded image
+        cropType:
+          type: string
+          description: Type of crop (optional hint)
+      required:
+        - imageBase64
+
+    DiseaseDetectionResult:
+      type: object
+      properties:
+        diseaseName:
+          type: string
+        confidence:
+          type: number
+        description:
+          type: string
+        treatment:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+        affectedArea:
+          type: string
+        preventionTips:
+          type: array
+          items:
+            type: string
+      required:
+        - diseaseName
+        - confidence
+        - description
+        - treatment
+        - severity
+        - preventionTips
+
+    WeatherData:
+      type: object
+      properties:
+        location:
+          type: string
+        temperature:
+          type: number
+        humidity:
+          type: number
+        rainfall:
+          type: number
+        condition:
+          type: string
+        windSpeed:
+          type: number
+        forecast:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeatherForecast"
+        farmingAdvice:
+          type: string
+      required:
+        - location
+        - temperature
+        - humidity
+        - condition
+        - windSpeed
+        - forecast
+
+    WeatherForecast:
+      type: object
+      properties:
+        date:
+          type: string
+        condition:
+          type: string
+        maxTemp:
+          type: number
+        minTemp:
+          type: number
+        rainChance:
+          type: number
+      required:
+        - date
+        - condition
+        - maxTemp
+        - minTemp
+        - rainChance
+
+    FarmRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        farmerId:
+          type: integer
+        type:
+          type: string
+          enum: [expense, harvest, note]
+        title:
+          type: string
+        amount:
+          type: number
+        quantity:
+          type: number
+        unit:
+          type: string
+        notes:
+          type: string
+        date:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - farmerId
+        - type
+        - title
+        - date
+        - createdAt
+
+    FarmRecordRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [expense, harvest, note]
+        title:
+          type: string
+        amount:
+          type: number
+        quantity:
+          type: number
+        unit:
+          type: string
+        notes:
+          type: string
+        date:
+          type: string
+          format: date-time
+      required:
+        - type
+        - title
+        - date

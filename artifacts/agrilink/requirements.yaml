@@ -1,0 +1,21 @@
+packages:
+  "framer-motion": "For page transitions and smooth micro-interactions"
+  "recharts": "For displaying farm analytics and records visually"
+  "date-fns": "For readable date formatting in records and weather"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod validation integration"
+
+images:
+  - path: "artifacts/agrilink/public/images/hero-bg.png"
+    description: "A breathtaking, warm, sun-drenched aerial view of a lush African farm with vibrant green crops, terraced hills, and golden sunlight, modern agricultural feel, highly detailed"
+    aspect_ratio: "16:9"
+  - path: "artifacts/agrilink/public/images/logo-icon.png"
+    description: "A minimal, modern geometric logo icon of a stylized leaf and sun intersecting, using deep forest green and warm amber colors, transparent background"
+    aspect_ratio: "1:1"
+  - path: "artifacts/agrilink/public/images/healthy-leaf.png"
+    description: "A close-up, high-resolution photo of a vibrant, healthy green crop leaf with visible veins, soft lighting, isolated on a clean background, used as a placeholder for disease detection"
+    aspect_ratio: "4:3"
+
+notes:
+  - Assuming the `customFetch` in `@workspace/api-client-react` automatically attaches the Authorization header if a token is present in localStorage or similar. If not, the application manages the token in localStorage ('agrilink_token') and we will pass it in headers where possible, or rely on standard cookie/interceptor patterns if configured in the workspace. For this implementation, we will pass it manually in request headers to be safe.
+  - UI relies on standard shadcn components and lucide-react icons.
