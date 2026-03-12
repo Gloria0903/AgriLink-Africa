@@ -184,10 +184,20 @@ export default function DiseaseDetection() {
         )}
         
         {!result && !detectMutation.isPending && (
-          <div className="hidden md:flex flex-col items-center justify-center text-center p-10 border-2 border-dashed border-border rounded-2xl opacity-50">
-            <img src={`${import.meta.env.BASE_URL}images/healthy-leaf.png`} className="w-32 h-32 object-cover rounded-full mb-4 grayscale" alt="placeholder"/>
-            <h3 className="text-lg font-medium text-foreground">Waiting for image</h3>
-            <p className="text-sm text-muted-foreground">Upload and analyze to see results here.</p>
+          <div className="hidden md:flex flex-col items-center justify-center text-center p-10 border-2 border-dashed border-border rounded-2xl bg-muted/20 opacity-70">
+            <div className="w-28 h-28 rounded-full bg-gradient-to-br from-green-100 to-emerald-200 flex items-center justify-center text-6xl mb-4 shadow-inner">
+              🌿
+            </div>
+            <h3 className="text-lg font-semibold text-foreground">Waiting for image</h3>
+            <p className="text-sm text-muted-foreground mt-1">Upload a leaf photo and click Analyze to see results here.</p>
+            <div className="mt-6 space-y-2 text-left w-full">
+              {["Take a close-up photo of the affected leaf", "Ensure good lighting and focus", "Common crops: maize, tomato, potato, beans"].map((tip, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <span className="text-green-500 mt-0.5">✓</span>
+                  <span>{tip}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

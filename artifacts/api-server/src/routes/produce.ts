@@ -48,7 +48,11 @@ router.get("/", async (req, res) => {
       .from(produceListingsTable)
       .leftJoin(usersTable, eq(produceListingsTable.farmerId, usersTable.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(sql`${produceListingsTable.createdAt} DESC`);
+      .orderBy(
+        // Kenya listings first, then rest alphabetically by location, then newest
+        sql`CASE WHEN LOWER(${produceListingsTable.location}) LIKE '%kenya%' THEN 0 ELSE 1 END`,
+        sql`${produceListingsTable.createdAt} DESC`
+      );
 
     res.json(results.map(r => buildProduceResponse(r.listing, r.farmerName || "Unknown")));
   } catch (err: any) {

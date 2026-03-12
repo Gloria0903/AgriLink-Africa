@@ -13,6 +13,8 @@ import Marketplace from "@/pages/marketplace";
 import DiseaseDetection from "@/pages/disease-detection";
 import Weather from "@/pages/weather";
 import Records from "@/pages/records";
+import MyProduce from "@/pages/produce-my";
+import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -24,8 +26,7 @@ const queryClient = new QueryClient({
   },
 });
 
-// Protected Route Component — uses Wouter Redirect instead of window.location
-function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType, allowedRoles?: string[] }) {
+function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType; allowedRoles?: string[] }) {
   const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
@@ -36,15 +37,14 @@ function ProtectedRoute({ component: Component, allowedRoles }: { component: Rea
     );
   }
 
-  if (!isAuthenticated) {
-    return <Redirect to="/login" />;
-  }
+  if (!isAuthenticated) return <Redirect to="/login" />;
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     return (
-      <div className="text-center py-20">
-        <h2 className="text-2xl font-bold">Access Denied</h2>
-        <p className="text-muted-foreground mt-2">You don't have permission to view this page.</p>
+      <div className="text-center py-20 max-w-md mx-auto">
+        <div className="text-5xl mb-4">🔒</div>
+        <h2 className="text-2xl font-bold font-display mb-2">Access Restricted</h2>
+        <p className="text-muted-foreground">This page is only available for {allowedRoles.join(" or ")} accounts.</p>
       </div>
     );
   }
@@ -60,28 +60,13 @@ function Router() {
       <Route path="/register" component={Register} />
       <Route path="/marketplace" component={Marketplace} />
 
-      {/* Protected Routes */}
-      <Route path="/dashboard">
-        {() => <ProtectedRoute component={Dashboard} />}
-      </Route>
-      <Route path="/disease">
-        {() => <ProtectedRoute component={DiseaseDetection} allowedRoles={["farmer"]} />}
-      </Route>
-      <Route path="/weather">
-        {() => <ProtectedRoute component={Weather} allowedRoles={["farmer"]} />}
-      </Route>
-      <Route path="/records">
-        {() => <ProtectedRoute component={Records} allowedRoles={["farmer"]} />}
-      </Route>
-      <Route path="/produce/my">
-        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
-      </Route>
-      <Route path="/produce/new">
-        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
-      </Route>
-      <Route path="/profile">
-        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
-      </Route>
+      <Route path="/dashboard">{() => <ProtectedRoute component={Dashboard} />}</Route>
+      <Route path="/disease">{() => <ProtectedRoute component={DiseaseDetection} allowedRoles={["farmer"]} />}</Route>
+      <Route path="/weather">{() => <ProtectedRoute component={Weather} allowedRoles={["farmer"]} />}</Route>
+      <Route path="/records">{() => <ProtectedRoute component={Records} allowedRoles={["farmer"]} />}</Route>
+      <Route path="/produce/my">{() => <ProtectedRoute component={MyProduce} allowedRoles={["farmer"]} />}</Route>
+      <Route path="/produce/new">{() => <ProtectedRoute component={MyProduce} allowedRoles={["farmer"]} />}</Route>
+      <Route path="/profile">{() => <ProtectedRoute component={Profile} allowedRoles={["farmer"]} />}</Route>
 
       <Route component={NotFound} />
     </Switch>
