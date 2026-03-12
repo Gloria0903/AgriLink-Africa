@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useGetFarmRecords, useGetMyProduceListings } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Leaf, Sprout, TrendingUp, CloudSun, AlertCircle, Plus, Wallet } from "lucide-react";
+import { Leaf, Sprout, TrendingUp, CloudSun, AlertCircle, Plus, Wallet, Store } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {

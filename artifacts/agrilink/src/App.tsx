@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -24,15 +24,20 @@ const queryClient = new QueryClient({
   },
 });
 
-// Protected Route Component
+// Protected Route Component — uses Wouter Redirect instead of window.location
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType, allowedRoles?: string[] }) {
   const { user, isAuthenticated, isLoading } = useAuth();
 
-  if (isLoading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
-  
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
-    window.location.href = "/login";
-    return null;
+    return <Redirect to="/login" />;
   }
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
@@ -54,31 +59,30 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/marketplace" component={Marketplace} />
-      
-      {/* Protected Farmer Routes */}
+
+      {/* Protected Routes */}
       <Route path="/dashboard">
         {() => <ProtectedRoute component={Dashboard} />}
       </Route>
       <Route path="/disease">
-        {() => <ProtectedRoute component={DiseaseDetection} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={DiseaseDetection} allowedRoles={["farmer"]} />}
       </Route>
       <Route path="/weather">
-        {() => <ProtectedRoute component={Weather} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={Weather} allowedRoles={["farmer"]} />}
       </Route>
       <Route path="/records">
-        {() => <ProtectedRoute component={Records} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={Records} allowedRoles={["farmer"]} />}
       </Route>
-      {/* Fallback to simple produce my page redirect to dashboard for brevity as most features are covered */}
       <Route path="/produce/my">
-         {() => <ProtectedRoute component={Dashboard} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
       </Route>
       <Route path="/produce/new">
-         {() => <ProtectedRoute component={Dashboard} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
       </Route>
       <Route path="/profile">
-         {() => <ProtectedRoute component={Dashboard} allowedRoles={['farmer']} />}
+        {() => <ProtectedRoute component={Dashboard} allowedRoles={["farmer"]} />}
       </Route>
-      
+
       <Route component={NotFound} />
     </Switch>
   );
